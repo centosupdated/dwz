@@ -1,7 +1,7 @@
 Summary: DWARF optimization and duplicate removal tool
 Name: dwz
 Version: 0.12
-Release: 9%{?dist}
+Release: 10%{?dist}
 License: GPLv2+ and GPLv3+
 Group: Development/Tools
 # git archive --format=tar --remote=git://sourceware.org/git/dwz.git \
@@ -9,6 +9,8 @@ Group: Development/Tools
 #   | bzip2 -9 > %%{name}-%%{version}.tar.bz2
 Source: %{name}-%{version}.tar.bz2
 BuildRequires: gcc, elfutils-libelf-devel
+
+Patch1: dwz-rh1949185.patch
 
 %description
 The dwz package contains a program that attempts to optimize DWARF
@@ -21,6 +23,7 @@ and using DW_TAG_imported_unit to import it into each CU that needs it.
 
 %prep
 %setup -q
+%patch1 -p1 -b .rh1949185~
 
 %build
 make %{?_smp_mflags} CFLAGS='%{optflags}' LDFLAGS='%{build_ldflags}' \
@@ -37,6 +40,9 @@ make DESTDIR=%{buildroot} prefix=%{_prefix} mandir=%{_mandir} bindir=%{_bindir} 
 %{_mandir}/man1/dwz.1*
 
 %changelog
+* Wed May  5 2021 Marek Polacek <polacek@redhat.com> 0.12-10
+- handle intra-CU DW_FORM_ref_addr reference (#1949185)
+
 * Tue Aug  7 2018 Marek Polacek <polacek@redhat.com> 0.12-9
 - don't use arched BuildRequires (#1545773)
 - remove %defattr
